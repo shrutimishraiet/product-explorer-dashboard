@@ -6,17 +6,28 @@ interface Props {
   productId: number;
 }
 
+function getSavedFavorites(): number[] {
+  try {
+    const raw = localStorage.getItem("favorites");
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.every((v) => typeof v === "number")) {
+      return parsed;
+    }
+    return [];
+  } catch {
+    return [];
+  }
+}
+
 export default function FavoriteButton({ productId }: Props) {
   const [isFav, setIsFav] = useState<boolean>(() => {
     if (typeof window === "undefined") return false;
-    const favs = JSON.parse(localStorage.getItem("favorites") || "[]");
-    return favs.includes(productId);
+    return getSavedFavorites().includes(productId);
   });
 
   const toggleFavorite = () => {
-    const favs: number[] = JSON.parse(
-      localStorage.getItem("favorites") || "[]"
-    );
+    const favs = getSavedFavorites();
 
     const updated = isFav
       ? favs.filter((id) => id !== productId)

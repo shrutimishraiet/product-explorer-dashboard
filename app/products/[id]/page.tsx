@@ -1,40 +1,33 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { useParams } from "next/navigation";
 import { Product } from "../../../types/product";
+import { getProductById } from "../../../lib/api";
 
 export default function ProductDetails() {
   const params = useParams<{ id: string }>();
   const productId = params.id;
 
+  const isValidId = productId != null && /^\d+$/.test(productId);
+
   const [product, setProduct] = useState<Product | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!productId) return;
+    if (!productId || !isValidId) return;
 
-    async function fetchProduct() {
-      try {
-        const res = await fetch(
-          `https://fakestoreapi.com/products/${productId}`,
-          { cache: "no-store" }
-        );
-
-        if (!res.ok) {
-          throw new Error("API error");
-        }
-
-        const data: Product = await res.json();
-        setProduct(data);
-      } catch (err) {
-        console.error(err);
+    getProductById(productId)
+      .then(setProduct)
+      .catch(() => {
         setError("Unable to load product details");
-      }
-    }
+      });
+  }, [productId, isValidId]);
 
-    fetchProduct();
-  }, [productId]);
+  if (!isValidId) {
+    return <p className="p-6 text-red-500">Invalid product ID</p>;
+  }
 
   if (error) {
     return <p className="p-6 text-red-500">{error}</p>;
@@ -46,9 +39,11 @@ export default function ProductDetails() {
 
   return (
     <div className="p-6 max-w-3xl mx-auto">
-      <img
+      <Image
         src={product.image}
         alt={product.title}
+        width={256}
+        height={256}
         className="h-64 mx-auto object-contain"
       />
 
