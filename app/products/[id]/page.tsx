@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { Product } from "../../../types/product";
+import { getProductById } from "../../../lib/api";
 
 export default function ProductDetails() {
   const params = useParams<{ id: string }>();
@@ -14,26 +15,12 @@ export default function ProductDetails() {
   useEffect(() => {
     if (!productId) return;
 
-    async function fetchProduct() {
-      try {
-        const res = await fetch(
-          `https://fakestoreapi.com/products/${productId}`,
-          { cache: "no-store" }
-        );
-
-        if (!res.ok) {
-          throw new Error("API error");
-        }
-
-        const data: Product = await res.json();
-        setProduct(data);
-      } catch (err) {
+    getProductById(productId)
+      .then(setProduct)
+      .catch((err) => {
         console.error(err);
         setError("Unable to load product details");
-      }
-    }
-
-    fetchProduct();
+      });
   }, [productId]);
 
   if (error) {

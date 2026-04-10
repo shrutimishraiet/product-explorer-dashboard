@@ -1,10 +1,7 @@
 import { Product } from "@/types/product";
 
-
-const BASE_URL = "https://fakestoreapi.com";
-
 export async function getProducts(): Promise<Product[]> {
-  const res = await fetch(`${BASE_URL}/products`);
+  const res = await fetch("/api/products");
   if (!res.ok) {
     throw new Error("Failed to fetch products");
   }
@@ -12,7 +9,7 @@ export async function getProducts(): Promise<Product[]> {
 }
 
 export async function getProductById(id: string): Promise<Product> {
-  const res = await fetch(`${BASE_URL}/products/${id}`);
+  const res = await fetch(`/api/products/${id}`);
   if (!res.ok) {
     throw new Error("Failed to fetch product");
   }
